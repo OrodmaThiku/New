@@ -1,0 +1,12 @@
+news-hub/
+│
+├── index.html
+├── style.css
+├── script.js
+├── atualizar.py
+├── requirements.txt
+├── noticias.json
+│
+└── .github/
+    └── workflows/
+        └── atualizar.yml
