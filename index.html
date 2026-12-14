@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEWS HUB</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>NEWS<span> HUB</span></h1>
+    <p>As notícias que importam.</p>
+  </header>
+
+  <main>
+    <input id="search" type="text" placeholder="Buscar notícias...">
+
+    <nav id="filters">
+      <button data-cat="Todas">Todas</button>
+      <button data-cat="Brasil">Brasil</button>
+      <button data-cat="Mundo">Mundo</button>
+      <button data-cat="Tecnologia">Tecnologia</button>
+      <button data-cat="Esportes">Esportes</button>
+      <button data-cat="Economia">Economia</button>
+    </nav>
+
+    <h2>Últimas notícias</h2>
+    <p id="updated">Carregando...</p>
+    <section id="news"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
