@@ -1,0 +1,163 @@
+
+const container = document.getElementById("newsContainer");
+const search = document.getElementById("search");
+const updateTime = document.getElementById("updateTime");
+
+let allNews = [];
+let currentCategory = "Todas";
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+async function loadNews() {
+
+    container.innerHTML = "<p>Carregando notícias...</p>";
+
+    try {
+
+        const response = await fetch(
+            "noticias.json?t=" + Date.now()
+        );
+
+        if (!response.ok) {
+            throw new Error("Erro ao buscar notícias");
+        }
+
+        const data = await response.json();
+
+        allNews = data.noticias || [];
+
+        updateTime.textContent =
+            "Última atualização: " +
+            (data.atualizado || "Não informada");
+
+        renderNews();
+
+    } catch (error) {
+
+        container.innerHTML =
+            "<p>Não foi possível carregar as notícias. Tente novamente.</p>";
+
+        console.error(error);
+
+    }
+}
+
+function renderNews() {
+
+    const term = search.value.toLowerCase();
+
+    const filtered = allNews.filter(news => {
+
+        const matchesSearch =
+            (news.title || "").toLowerCase().includes(term) ||
+            (news.description || "").toLowerCase().includes(term);
+
+        const matchesCategory =
+            currentCategory === "Todas" ||
+            news.category === currentCategory;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    if (filtered.length === 0) {
+
+        container.innerHTML =
+            "<p>Nenhuma notícia encontrada.</p>";
+
+        return;
+    }
+
+    container.innerHTML = filtered.map(news => {
+
+        const image = /^https?:\/\//i.test(news.image || "")
+            ? news.image
+            : "";
+
+        const url = /^https?:\/\//i.test(news.link || "")
+            ? news.link
+            : "#";
+
+        return `
+
+        <article class="news-card">
+
+            <img
+                src="${escapeHTML(image)}"
+                alt=""
+                loading="lazy"
+                onerror="this.style.display='none'"
+            >
+
+            <div class="news-content">
+
+                <span class="category">
+                    ${escapeHTML(news.category)}
+                </span>
+
+                <h3>
+                    ${escapeHTML(news.title)}
+                </h3>
+
+                <p>
+                    ${escapeHTML(news.description)}
+                </p>
+
+                <span class="news-date">
+                    ${escapeHTML(news.date)}
+                </span>
+
+                <a
+                    href="${escapeHTML(url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Ler notícia completa →
+                </a>
+
+            </div>
+
+        </article>
+
+        `;
+
+    }).join("");
+
+}
+
+search.addEventListener("input", renderNews);
+
+document.querySelectorAll(".menu button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".menu button")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        currentCategory = button.dataset.category === "Todas"
+            ? "Todas"
+            : button.dataset.category;
+
+        renderNews();
+
+    });
+
+});
+
+document.getElementById("reloadButton")
+    .addEventListener("click", loadNews);
+
+// Atualização visual a cada 10 minutos.
+setInterval(loadNews, 10 * 60 * 1000);
+
+loadNews();
